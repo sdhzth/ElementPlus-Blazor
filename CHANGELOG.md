@@ -4,9 +4,23 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
+
+## [0.12.15] - 2026-12-01
+
+### Fixed
+
+- **ElInputNumber 聚焦期间禁止 OnParametersSet 回写显示文本**：单向绑定（`Value=` +
+  `OnChange`）下输入「0.」时，`TryParse` 允许尾部分隔符、值已提交 0，父组件重渲染
+  会把显示打回「0」，小数点被吞（用户永远打不出小数）。
+  现在聚焦期间（`isFocused`）显示锚定用户键入原文，不因外部 Value 回传而回写；
+  失焦时由 `CommitTextAsync` 统一归一，恢复正常回写路径。
+- 与 ElInput 的聚焦保护（`rawInputText` + `!IsFocus` 门禁，已在库中）口径一致；
+  新增焦点字段维护：`OnFocus` 置位、`OnBlur` 复位。
+- ElInputNumber 相关单测 47/47；全量回归 2884/2891 通过（7 个失败均为与本改动无关的
+  副本环境守卫项：探针目录缺失 ×2、`.gitattributes` 缺失 ×5，改动前复测同样失败）。
 
 ## [0.12.14] - 2026-11-27
 

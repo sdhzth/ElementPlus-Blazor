@@ -17,6 +17,11 @@ namespace ElementPlus
         private InputSize effectiveSize = InputSize.Normal;
         private bool effectiveDisabled;
         private string inputText;
+
+        /// <summary>输入框是否持有焦点。聚焦期间（用户正在输入）父组件重渲染不得回写显示文本：
+        /// 否则输入「0.」→ TryParse 按尾部分隔符成功提交 0 → OnParametersSet 用 DisplayTextFor
+        /// 把显示打回「0」，小数点被吞（用户永远打不出小数）。失焦时由 CommitTextAsync 归一。</summary>
+        private bool isFocused;
         private bool hasInvalidInput;
 
         [Parameter]
@@ -262,7 +267,9 @@ namespace ElementPlus
                 SetFieldValue(Value, false);
             }
 
-            if (!hasInvalidInput)
+            // 聚焦期间（用户正在输入）不回写显示文本：输入「0.」→ TryParse 允许尾部分隔符、
+            // 值已提交 0，但显示必须保留「0.」等用户敲完整「0.5」；失焦后由 CommitTextAsync 归一。
+            if (!hasInvalidInput && !isFocused)
             {
                 inputText = DisplayTextFor(Value);
             }
@@ -327,6 +334,7 @@ namespace ElementPlus
 
         private async Task OnFocusAsync(FocusEventArgs e)
         {
+            isFocused = true;
             if (OnFocus.HasDelegate)
             {
                 await OnFocus.InvokeAsync(e);
@@ -335,6 +343,7 @@ namespace ElementPlus
 
         private async Task OnBlurAsync(FocusEventArgs e)
         {
+            isFocused = false;
             // 0.10.28 起：Readonly/Disabled 时失焦不触发 CommitTextAsync —— 只读字段聚焦后
             // 移走鼠标，inputText 会被 CommitTextAsync → Normalize 把 0 夹到 Min 值并回写
             // （单价 Readonly + Min=1 时「点击后鼠标移走变 1」的根因）。只读/禁用字段保持原值。
