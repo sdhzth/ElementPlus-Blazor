@@ -107,7 +107,21 @@
     </ElDialogGrow>
     <div class="demo-row demo-row-wrap" style="margin-top:12px;">
         <ElButton Type="ButtonType.Primary" OnClick="() => GrowTable = true">弹窗内表格（悬停稳定性）</ElButton>
+        <ElButton OnClick="() => GrowWordLimit = true">弹窗内 textarea 字数统计（驳回理由）</ElButton>
     </div>
+    <ElDialogGrow @bind-Visible="GrowWordLimit" Title="驳回修改申请" Width="620px">
+        <ChildContent>
+            <div id="grow-wordlimit-wrap">
+                <ElInput TValue="string" @bind-Value="growRejectReason" Type="InputType.Textarea"
+                         Maxlength="500" ShowWordLimit="true" Rows="3"
+                         Placeholder="请填写驳回理由（必填）" id="grow-wordlimit-textarea" />
+            </div>
+        </ChildContent>
+        <Footer>
+            <ElButton OnClick="() => GrowWordLimit = false">取 消</ElButton>
+            <ElButton Type="ButtonType.Primary" OnClick="() => GrowWordLimit = false">驳 回</ElButton>
+        </Footer>
+    </ElDialogGrow>
     <ElDialogGrow @bind-Visible="GrowTable" Title="弹窗内表格" Width="720px" Height="320px">
         <ChildContent>
             <div id="grow-table-wrap">
@@ -215,6 +229,9 @@
     private bool GrowTable;
     private string growText = string.Empty;
     private string growResult = "（尚未关闭）";
+    // 弹窗内 textarea 字数统计复现（截图：0/500 个字符疑似不在框内右下角）
+    private bool GrowWordLimit;
+    private string growRejectReason = string.Empty;
 
     // 弹窗内表格悬停稳定性复现：20 行让弹窗正文（320px 高）竖向溢出，
     // 表格底部贴近弹窗底部 —— 鼠标在表格与其下方之间移动时最近滚动容器发生切换。

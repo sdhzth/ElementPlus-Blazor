@@ -996,7 +996,10 @@ textarea.el-input__inner,
     cursor: pointer;
 }
 
-.el-input__count {
+.el-input .el-input__count {
+    /* EP 2.14 该规则嵌套在 .el-input 内，只作用于单行输入框的后缀字数统计；
+       不能裸写 —— 否则 textarea 的绝对定位统计（.el-textarea .el-input__count）
+       被 height:100% 拉伸成整框高 + 垂直居中，计数悬浮到框体中部（业务截图 bug） */
     align-items: center;
     color: var(--el-text-color-secondary);
     display: inline-flex;
@@ -1005,7 +1008,7 @@ textarea.el-input__inner,
     line-height: normal;
 }
 
-.el-input__count.is-outside {
+.el-input .el-input__count.is-outside {
     margin-left: 8px;
     position: absolute;
     right: -52px;

@@ -4,9 +4,24 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
+
+## [0.12.16] - 2026-12-02
+
+### Fixed
+
+- **textarea 字数统计悬浮到框体中部（业务截图：驳回对话框「0 / 500 个字符」不在框内右下角）**：
+  EP 对齐追加段的 `.el-input__count { height:100%; display:inline-flex; align-items:center }` 与
+  `.el-input__count.is-outside { … right:-52px … }` 裸写未加作用域，`height:100%` 命中 textarea 的
+  绝对定位统计（`.el-textarea .el-input__count` 只声明 position/bottom/right，不含 height），
+  把计数盒拉成整框高并垂直居中 → 文本悬浮框体中部、顶部越过框上沿。
+  现两条规则补 `.el-input` 前缀（与 EP 官方 scss 嵌套一致），textarea 统计恢复框内右下角定位。
+- 单行 input 内侧统计（贴右垂直居中）与外侧统计两种模式回归不受影响；
+  该 CSS bug 在历史版本（0.12.10 起的对齐段）即存在，非本次回归。
+- 验证：新探针 `verify-dialog-wordlimit.cjs` 5/5（DialogDemo 新增「驳回修改申请」复现对话框），
+  单行内/外侧字数统计回归 2/2。
 
 ## [0.12.15] - 2026-12-01
 
