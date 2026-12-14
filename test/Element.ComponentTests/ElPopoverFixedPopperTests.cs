@@ -105,7 +105,9 @@ namespace ElementPlus.ComponentTests
             var style = Style(Open("top", true, width: 320));
 
             Assert.Contains("width:320px", style);
-            Assert.Contains("z-index:var(--el-index-popper, 2000)", style);
+            // z-index 走全局递增栈（PopperZIndex）：基点仍是 CSS 变量，叠加一个打开时取的偏移，
+            // 保证与嵌套 tooltip/popconfirm 叠用时后开的在上。
+            Assert.Contains("z-index:calc(var(--el-index-popper, 2000) + ", style);
         }
 
         /// <summary>正向对照：不开 fixed 时仍是 absolute + 相对锚点。这条证明上面几条不是把判据放宽到恒过。</summary>

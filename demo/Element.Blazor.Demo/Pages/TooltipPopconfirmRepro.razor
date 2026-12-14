@@ -1,0 +1,49 @@
+@page "/tooltip-popconfirm-repro"
+@using ElementPlus
+
+<h1 class="demo-page-title">Tooltip + 输入框 + Popconfirm 遮挡复现</h1>
+
+<div class="demo-section">
+    <h3>写法A：Tooltip 包住整个组合（标签+输入框+按钮）</h3>
+    <div style="padding:40px;">
+        <ElTooltip Content="这里是提示文字，说明这一组控件怎么填" Placement="top">
+            <ChildContent>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span>备注：</span>
+                    <ElInput TValue="string" @bind-Value="valueA" Placeholder="请输入" Style="width:220px" />
+                    <ElPopconfirm Title="确定提交吗？" OnConfirm="ConfirmA" OnCancel="CancelA">
+                        <Reference><ElButton Type="ButtonType.Primary">提交A</ElButton></Reference>
+                    </ElPopconfirm>
+                </div>
+            </ChildContent>
+        </ElTooltip>
+    </div>
+    <p class="demo-note">操作：@lastAction</p>
+</div>
+
+<div class="demo-section">
+    <h3>写法B：Tooltip 只包按钮</h3>
+    <div style="padding:40px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span>备注：</span>
+            <ElInput TValue="string" @bind-Value="valueB" Placeholder="请输入" Style="width:220px" />
+            <ElTooltip Content="提交前请确认" Placement="top">
+                <ChildContent>
+                    <ElPopconfirm Title="确定提交吗？" OnConfirm="ConfirmB" OnCancel="CancelB">
+                        <Reference><ElButton Type="ButtonType.Primary">提交B</ElButton></Reference>
+                    </ElPopconfirm>
+                </ChildContent>
+            </ElTooltip>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string valueA = string.Empty;
+    private string valueB = string.Empty;
+    private string lastAction = "（尚未操作）";
+    private void ConfirmA() => lastAction = "A-确认";
+    private void CancelA() => lastAction = "A-取消";
+    private void ConfirmB() => lastAction = "B-确认";
+    private void CancelB() => lastAction = "B-取消";
+}

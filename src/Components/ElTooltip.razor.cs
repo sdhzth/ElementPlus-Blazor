@@ -15,6 +15,10 @@ namespace ElementPlus
         private ElementReference triggerRef;
         private string fixedPopperStyle;
         private string fixedPlacement;
+        // 浮层 z-index：每次「隐藏→显示」边沿取一个全局递增偏移（对齐 EP useZIndex），
+        // 保证本 tooltip 与嵌套的 popconfirm/popover 叠用时，后打开的那个恒在上面。
+        private int popperZIndexOffset;
+        private bool lastRenderedVisible;
 
         [Parameter]
         public string Content { get; set; }
@@ -128,6 +132,28 @@ namespace ElementPlus
 
         protected string PopperStyleValue => BuildPopperStyle();
 
+        /// <summary>
+        /// 「隐藏→显示」边沿取号。幂等：同一显示期内重复调用不重取。
+        /// 内部状态翻转（Hover/Click/Focus）在 SetVisibleAsync 调用；Manual 父级改 ModelValue 在 OnParametersSet 补调。
+        /// </summary>
+        private void AcquireZIndexOnOpen(bool visible)
+        {
+            if (visible && !lastRenderedVisible)
+            {
+                popperZIndexOffset = PopperZIndex.Next();
+            }
+            lastRenderedVisible = visible;
+        }
+
+        protected override void OnParametersSet()
+        {
+            // 仅 Manual 由父级参数驱动显隐，需要在这里补边沿检测；其他模式走 SetVisibleAsync。
+            if (Trigger == PopperTrigger.Manual)
+            {
+                AcquireZIndexOnOpen(ShouldShowPopper);
+            }
+        }
+
         public Task ShowAsync()
         {
             return SetVisibleAsync(true);
@@ -217,6 +243,7 @@ namespace ElementPlus
             if (Trigger == PopperTrigger.Manual)
             {
                 await UpdateFixedPopperAsync(visible);
+                AcquireZIndexOnOpen(visible);
                 if (ModelValueChanged.HasDelegate)
                 {
                     await ModelValueChanged.InvokeAsync(visible);
@@ -231,6 +258,7 @@ namespace ElementPlus
                 }
 
                 await UpdateFixedPopperAsync(visible);
+                AcquireZIndexOnOpen(visible);
                 internalVisible = visible;
             }
 
@@ -275,6 +303,7 @@ namespace ElementPlus
             }
             // AutoClose 触发时强制关闭，即使鼠标还在上面（EP 行为）
             internalVisible = false;
+            lastRenderedVisible = false;
             if (OnHide.HasDelegate) await OnHide.InvokeAsync(null);
             if (OnVisibleChange.HasDelegate) await OnVisibleChange.InvokeAsync(false);
             autoCloseCancellationTokenSource?.Dispose();
@@ -322,7 +351,7 @@ namespace ElementPlus
         private string BuildPopperStyle()
         {
             var builder = HtmlPropertyBuilder.CreateCssStyleBuilder()
-                .Add("z-index:var(--el-index-popper, 2000)")
+                .Add(PopperZIndex.Style(popperZIndexOffset))
                 .Add("min-width:max-content");
 
             if (FixedPopper && fixedPopperStyle != null)

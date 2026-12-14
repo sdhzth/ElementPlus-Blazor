@@ -4,9 +4,14 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
+
+## [0.12.17] - 2026-12-14
+
+### Fixed
+- **浮层叠放：Tooltip 包住「标签+输入框+按钮」时，点按钮弹出的 Popconfirm 确认框被 tooltip 提示文字遮挡**——新增全局 z-index 递增栈（`PopperZIndex`，对齐 Element Plus `useZIndex`）：Tooltip / Popconfirm / Popover 在「隐藏→显示」边沿各取一个单调偏移，渲染成 `z-index:calc(var(--el-index-popper, 2000) + N)`。后打开的浮层恒在上面，确认框的「确定/取消」不再被盖住；关闭再开取新号。保留 CSS 变量基点，宿主覆盖仍生效。
 
 ## [0.12.16] - 2026-12-02
 

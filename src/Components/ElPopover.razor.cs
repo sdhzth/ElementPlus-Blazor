@@ -16,6 +16,9 @@ namespace ElementPlus
         private ElementReference referenceRef;
         private string fixedPopperStyle;
         private string fixedPlacement;
+        // 浮层 z-index：每次「隐藏→显示」边沿取全局递增偏移，见 PopperZIndex。
+        private int popperZIndexOffset;
+        private bool lastRenderedVisible;
         private DotNetObjectReference<ElPopover> outsideRef;
         private bool outsideBound;
 
@@ -132,6 +135,27 @@ namespace ElementPlus
 
         protected bool ShouldShowPopover => !Disabled && (Trigger == PopperTrigger.Manual ? ModelValue : internalVisible);
 
+        /// <summary>
+        /// 「隐藏→显示」边沿取号（幂等）。Hover/Click/Focus/ContextMenu 内部翻转在 SetVisibleAsync 调用，
+        /// Manual 父级改值在 OnParametersSet 补调。
+        /// </summary>
+        private void AcquireZIndexOnOpen(bool visible)
+        {
+            if (visible && !lastRenderedVisible)
+            {
+                popperZIndexOffset = PopperZIndex.Next();
+            }
+            lastRenderedVisible = visible;
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (Trigger == PopperTrigger.Manual)
+            {
+                AcquireZIndexOnOpen(ShouldShowPopover);
+            }
+        }
+
         /// <summary>实际生效的 placement。<see cref="FixedPopper"/> 翻面时（上方放不下改下方）箭头要跟着翻，
         /// 所以 <c>x-placement</c> 读这一条而不是 <see cref="Placement"/>；未开 fixed 时两者恒等。</summary>
         protected string EffectivePlacement => fixedPlacement ?? Placement;
@@ -153,7 +177,7 @@ namespace ElementPlus
         private string BuildPopoverStyle()
         {
             var builder = HtmlPropertyBuilder.CreateCssStyleBuilder()
-                .Add("z-index:var(--el-index-popper, 2000)")
+                .Add(PopperZIndex.Style(popperZIndexOffset))
                 .AddIf(Width > 0, $"width:{Width}px");
 
             if (FixedPopper && fixedPopperStyle != null)
@@ -284,6 +308,7 @@ namespace ElementPlus
             if (Trigger == PopperTrigger.Manual)
             {
                 await UpdateFixedPopperAsync(visible);
+                AcquireZIndexOnOpen(visible);
                 if (ModelValueChanged.HasDelegate)
                 {
                     await ModelValueChanged.InvokeAsync(visible);
@@ -297,6 +322,7 @@ namespace ElementPlus
                 }
 
                 await UpdateFixedPopperAsync(visible);
+                AcquireZIndexOnOpen(visible);
                 internalVisible = visible;
             }
 

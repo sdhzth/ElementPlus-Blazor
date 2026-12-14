@@ -11,6 +11,9 @@ namespace ElementPlus
         private ElementReference referenceRef;
         private string fixedPopperStyle;
         private string fixedPlacement;
+        // 浮层 z-index：每次「隐藏→显示」边沿取全局递增偏移，见 PopperZIndex。
+        private int popperZIndexOffset;
+        private bool lastRenderedVisible;
 
         #region 内容
 
@@ -161,6 +164,27 @@ namespace ElementPlus
 
         protected bool IsVisible => !Disabled && (Trigger == PopperTrigger.Manual ? ModelValue : internalVisible);
 
+        /// <summary>
+        /// 「隐藏→显示」边沿取号（幂等）。Click/Hover 内部翻转在 SetVisibleAsync 调用，
+        /// Manual 父级改 ModelValue 在 OnParametersSet 补调。
+        /// </summary>
+        private void AcquireZIndexOnOpen(bool visible)
+        {
+            if (visible && !lastRenderedVisible)
+            {
+                popperZIndexOffset = PopperZIndex.Next();
+            }
+            lastRenderedVisible = visible;
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (Trigger == PopperTrigger.Manual)
+            {
+                AcquireZIndexOnOpen(IsVisible);
+            }
+        }
+
         /// <summary>实际生效的 placement。<see cref="FixedPopper"/> 翻面时（上方放不下改下方）箭头要跟着翻，
         /// 所以 <c>x-placement</c> 读这一条而不是 <see cref="Placement"/>；未翻面时两者恒等。</summary>
         protected string EffectivePlacement => fixedPlacement ?? Placement;
@@ -217,7 +241,7 @@ namespace ElementPlus
             {
                 var fixedMode = FixedPopper && fixedPopperStyle != null;
                 return HtmlPropertyBuilder.CreateCssStyleBuilder()
-                    .Add("z-index:var(--el-index-popper, 2000)")
+                    .Add(PopperZIndex.Style(popperZIndexOffset))
                     .AddIf(Width > 0, $"width:{Width}px")
                     // fixed 时坐标整条由 fixedPopperStyle 给（自带 position/left/top/right/bottom/transform），
                     // absolute 那套 bottom:100%/left:50% 锚点必须让位，否则两组锚点同时生效会把气泡顶出去。
@@ -276,10 +300,12 @@ namespace ElementPlus
 
             if (Trigger == PopperTrigger.Manual)
             {
+                AcquireZIndexOnOpen(visible);
                 if (ModelValueChanged.HasDelegate) await ModelValueChanged.InvokeAsync(visible);
             }
             else
             {
+                AcquireZIndexOnOpen(visible);
                 internalVisible = visible;
             }
 
