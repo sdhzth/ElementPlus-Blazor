@@ -1,0 +1,59 @@
+@page "/shijian-repro"
+@using ElementPlus
+
+<h1 class="demo-page-title">Shijian 列错位复现（1:1 照搬列定义）</h1>
+
+<div style="width:100%;border:1px solid #ddd;">
+<ElTable DataSource="rows" AutoGenerateColumns="false" HasSelectionColumn="false" Border="true"
+         MaxHeight="260" ShowOverflowTooltip="true">
+    <ElTableColumn Type="index" Text="序号" Width="44" Align="center" />
+    <ElTableColumn Property="事件类型" Text="事件类型" Width="72" Align="center">
+        <ElTag Size="TagSize.Small" Type="TagType.Danger">@(((Row)context).事件类型)</ElTag>
+    </ElTableColumn>
+    <ElTableColumn Property="id" Text="预览附件" Width="85" Align="center">
+        <ElButton Type="ButtonType.Text" Size="ButtonSize.Small" Link="true">报告</ElButton>
+    </ElTableColumn>
+    <ElTableColumn Property="事件名称" Text="事件名称" Width="300" Align="left" />
+    <ElTableColumn Property="开始时间" Text="开始时间" Width="92" Align="center">@(((Row)context).开始时间)</ElTableColumn>
+    <ElTableColumn Property="结束时间" Text="结束时间" Width="92" Align="center">@(((Row)context).结束时间)</ElTableColumn>
+    <ElTableColumn Property="金额" Text="金额" Width="84" Align="center" />
+    <ElTableColumn Property="登记人员" Text="登记人员" Width="72" Align="center" />
+    <ElTableColumn Property="接收人员" Text="接收人员" Width="72" Align="center" />
+    <ElTableTemplateColumn Text="记录来源" Width="80" Align="center">
+        <ElTag Size="TagSize.Small" Type="TagType.Info">手工录入</ElTag>
+    </ElTableTemplateColumn>
+    <ElTableTemplateColumn Text="材料情况" Width="72" Align="center">
+        <span style="color:#c0c4cc;">-</span>
+    </ElTableTemplateColumn>
+    <ElTableColumn Property="备注" Text="备注" Width="100" Align="center" ShowOverflowTooltip="true" />
+    <ElTableTemplateColumn Text="操作" Width="200" Align="center" Fixed="TableColumnFixed.Right">
+        <ElPopover Title="上传" Trigger="PopperTrigger.Click" Placement="top" Width="240" FixedPopper="true" ContentTemplate="@uploadTpl">
+            <Reference><ElButton Size="ButtonSize.Small" Icon="el-icon-upload">上传</ElButton></Reference>
+        </ElPopover>
+        <ElButton Size="ButtonSize.Small" Type="ButtonType.Primary">编辑</ElButton>
+        <ElPopconfirm Title="确定要删除该条记录吗？">
+            <Reference><ElButton Size="ButtonSize.Small" Type="ButtonType.Danger">删除</ElButton></Reference>
+        </ElPopconfirm>
+    </ElTableTemplateColumn>
+</ElTable>
+</div>
+
+@code {
+    private class Row
+    {
+        public int id { get; set; }
+        public string 事件类型 { get; set; }
+        public string 事件名称 { get; set; }
+        public string 开始时间 { get; set; }
+        public string 结束时间 { get; set; }
+        public string 金额 { get; set; }
+        public string 登记人员 { get; set; }
+        public string 接收人员 { get; set; }
+        public string 备注 { get; set; }
+    }
+    private RenderFragment uploadTpl = @<div>上传面板</div>;
+    private List<Row> rows = new()
+    {
+        new Row { id=1, 事件类型="请款", 事件名称="测试事件", 开始时间="2026-12-01", 结束时间="2026-12-02", 金额="1000", 登记人员="张三", 接收人员="李四", 备注="OA同步，未交材料说明文字很长很长" },
+    };
+}

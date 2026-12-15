@@ -4,9 +4,16 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17` / `0.12.18`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
+
+## [0.12.18] - 2026-12-15
+
+### Fixed
+- **ElTable 表头与内容列错位（宿主 CSS 覆盖 `table-layout` 所致）**：表头 `.el-table__header` 与表体 `.el-table__body` 是两张独立 `<table>`，一旦被宿主 CSS 覆盖成 `table-layout:auto`（普通优先级即可），两张表各自按内容算列宽 → 标题列与内容不逐列对齐、出现空白窄列（用户 `Shijian.razor` 实拍）。
+  现在两处 `<table>` 的 style 默认内联钉死 `table-layout:fixed`（显式 `TableLayout` 参数仍被尊重），内联优先级高于外部 CSS，宿主再写 `auto` 也覆盖不了，表头/表体恒共用同一套列宽。
+- 验证：新增守卫测试 `ElTableTableLayoutTests.cs` 3/3（默认 fixed + 显式 auto/fixed 尊重）；浏览器探针 `verify-table-layout-override.cjs` 2/2（默认与注入宿主 auto 两种情况下 computed 均 fixed、13 列偏差全 0）；全量回归 2892/2899，7 败为既有环境守卫项。
 
 ## [0.12.17] - 2026-12-14
 

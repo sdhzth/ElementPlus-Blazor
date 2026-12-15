@@ -81,7 +81,10 @@
                 @* 横向滚动同步由 dom.js 的 elementTableSyncScroll 纯 JS 镜像完成：
                    用 Blazor 的 @onscroll 会让「每滚一次 = 整表重渲染一次」，行多时就是空白停滞。 *@
                 <div class="el-table__header-wrapper" @ref="headerElement">
-                    <table cellspacing="0" cellpadding="0" border="0" class="el-table__header" style="@(TableWidthStyle + (string.IsNullOrEmpty(TableLayout) ? "" : ";table-layout:" + TableLayout))">
+                    @* table-layout 必须内联钉死：表头/表体是两张独立 table，一旦被宿主 CSS 覆盖成 auto，
+                       两张表会各自按内容算列宽、越往右偏差越大（消费方实拍：标题列与内容整体错位、
+                       中间多出空白窄列）。显式设 TableLayout 参数时尊重调用方。 *@
+                    <table cellspacing="0" cellpadding="0" border="0" class="el-table__header" style="@(TableWidthStyle + ";table-layout:" + (string.IsNullOrEmpty(TableLayout) ? "fixed" : TableLayout))">
                     <colgroup>
                         @if (HasSelectionColumn)
                         {
@@ -334,7 +337,7 @@
                 bodyStyleList.Add((EffectiveHeight > 0 ? "height:" : "max-height:") + bodyHeight + "px");
             }
             <div class="el-table__body-wrapper @ScrollClass" style="@string.Join(";", bodyStyleList)" @ref="bodyWrapperElement">
-                <table cellspacing="0" cellpadding="0" border="0" class="el-table__body" style="@(TableWidthStyle + (string.IsNullOrEmpty(TableLayout) ? "" : ";table-layout:" + TableLayout))">
+                <table cellspacing="0" cellpadding="0" border="0" class="el-table__body" style="@(TableWidthStyle + ";table-layout:" + (string.IsNullOrEmpty(TableLayout) ? "fixed" : TableLayout))">
                     <colgroup>
                         @if (HasSelectionColumn)
                         {
