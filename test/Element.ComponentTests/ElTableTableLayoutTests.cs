@@ -61,5 +61,25 @@ namespace ElementPlus.ComponentTests
             Assert.Contains($"table-layout:{value}", cut.Find(".el-table__header").GetAttribute("style"));
             Assert.Contains($"table-layout:{value}", cut.Find(".el-table__body").GetAttribute("style"));
         }
+
+        [Fact]
+        public void Css_PinsFixedWithImportantOnBothTables()
+        {
+            // 库 CSS 必须给表头/表体钉死 table-layout:fixed!important：
+            // 消费方页面样式（app.css 等在库 CSS 之后加载）会以普通优先级覆盖无 !important 的 fixed，
+            // 两张独立 table 各自算列宽 → 标题列与内容错位。
+            var root = FindRepoRoot();
+            var css = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "src", "Components", "wwwroot", "css", "index.css"));
+            Assert.Contains(".el-table__body,.el-table__footer,.el-table__header{table-layout:fixed!important", css);
+        }
+
+        private static string FindRepoRoot()
+        {
+            var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+            while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "src", "Components", "wwwroot", "css", "index.css")))
+                dir = dir.Parent;
+            Assert.NotNull(dir);
+            return dir.FullName;
+        }
     }
 }

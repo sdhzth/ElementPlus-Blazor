@@ -4,9 +4,16 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17` / `0.12.18`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17` / `0.12.18` / `0.12.19`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
+
+## [0.12.19] - 2026-12-18
+
+### Fixed
+- **ElTable 标题列与内容列错位（消费方 exambody 实拍，0.12.18 仍可复现）**：0.12.18 只把 `table-layout:fixed` 内联到 `<table>`，但 RCL 发布产物的 Razor 编译输出里内联值未能生效（实测消费方页面 `<table style>` 仍只有 width，宿主 `app.css`（在库 CSS 之后加载）用普通优先级 `table-layout:auto` 即可覆盖 → 表头/表体两张独立 table 各自算列宽、列错位）。
+  现在库 CSS 里 `.el-table__body,.el-table__footer,.el-table__header` 的 `table-layout:fixed` 加 `!important`，任何宿主样式覆盖均失效，表头/表体恒共用同一套列宽；显式 `TableLayout` 参数（auto）仍由内联 style 决定。
+- 验证：CSS 守卫测试 + 既有 3 项布局测试 5/5；全量回归 2893/2900，7 败为既有环境守卫项。消费方 exambody 浏览器探针确认：注入宿主 `table-layout:auto` 后仍 fixed、表头/表体列宽完全一致。
 
 ## [0.12.18] - 2026-12-15
 
