@@ -254,7 +254,7 @@ namespace ElementPlus.ComponentTests
             cut.Find(".el-table-v2__expand-icon").Click();
             Assert.Contains("子节点11", cut.Markup);
             Assert.NotNull(changed);
-            Assert.Equal(1, changed.Count());
+            Assert.Single(changed);
         }
 
         [Fact]
@@ -299,7 +299,7 @@ namespace ElementPlus.ComponentTests
             // 旧版扩展：独立展开列
             Assert.Contains("el-table-v2__expand-column", cut.Markup);
             Assert.Contains("详情-P1", cut.Markup);
-            Assert.Equal(1, cut.FindAll(".el-table-v2__expanded-row").Count);
+            Assert.Single(cut.FindAll(".el-table-v2__expanded-row"));
         }
 
         [Fact]
@@ -331,7 +331,7 @@ namespace ElementPlus.ComponentTests
                 p.Add(x => x.AutoGenerateColumns, false);
                 p.Add(x => x.FixedData, new[] { new Product { Id = 999, Name = "置顶行", Price = 1 } });
             });
-            Assert.Equal(1, cut.FindAll(".el-table-v2__fixed-row").Count);
+            Assert.Single(cut.FindAll(".el-table-v2__fixed-row"));
             Assert.Contains("置顶行", cut.Markup);
             Assert.Contains("position:sticky", cut.Markup);
         }
@@ -373,7 +373,7 @@ namespace ElementPlus.ComponentTests
                 p.Add(x => x.AutoGenerateColumns, false);
                 p.Add(x => x.OverlayContent, builder => builder.AddContent(0, "自定义遮罩"));
             });
-            Assert.Equal(1, cut.FindAll(".el-table-v2__overlay").Count);
+            Assert.Single(cut.FindAll(".el-table-v2__overlay"));
             Assert.Contains("自定义遮罩", cut.Markup);
         }
 
@@ -387,7 +387,7 @@ namespace ElementPlus.ComponentTests
                 p.Add(x => x.AutoGenerateColumns, false);
                 p.Add(x => x.EmptyContent, builder => builder.AddContent(0, "没有数据"));
             });
-            Assert.Equal(1, cut.FindAll(".el-table-v2__empty").Count);
+            Assert.Single(cut.FindAll(".el-table-v2__empty"));
             Assert.Contains("没有数据", cut.Markup);
         }
 

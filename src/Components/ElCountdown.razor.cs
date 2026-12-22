@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Timers;
 
 namespace ElementPlus
@@ -72,7 +73,12 @@ namespace ElementPlus
             }
         }
 
-        private async void OnTimerElapsed(object sender, ElapsedEventArgs e)
+        // Elapsed 来自线程池，签名必须保持 void；异步逻辑切回渲染同步上下文后执行。
+        // 不能用 async void：回调异常会直接冲到进程，Blazor Server 下会终止整个 circuit。
+        private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+            => _ = OnTimerElapsedAsync();
+
+        private async Task OnTimerElapsedAsync()
         {
             UpdateRemain();
             await InvokeAsync(StateHasChanged);

@@ -539,6 +539,8 @@ namespace ElementPlus.ComponentTests
         [Fact]
         public void SubMenuPlacement_IsBottomOnlyForHorizontalFirstLevel()
         {
+            // 这里只构造纯数据对象喂静态判据（不进渲染树），对象初始化器写参数属测试夹具用法。
+#pragma warning disable BL0005 // Component parameter should not be set outside of its component
             // EP sub-menu.ts currentPlacement：
             //   horizontal 的一级子菜单 → bottom-start；嵌套层级 / vertical+collapse → right-start。
             // 旧实现一律 bottom-start，嵌套子菜单的弹层会跑到触发项下方而不是右侧。
@@ -552,6 +554,7 @@ namespace ElementPlus.ComponentTests
             Assert.Equal("bottom-start", ElPopup.ResolveSubMenuPlacement(new SubMenuOption { SubMenu = firstLevel }));
             Assert.Equal("right-start", ElPopup.ResolveSubMenuPlacement(new SubMenuOption { SubMenu = nested }));
             Assert.Equal("right-start", ElPopup.ResolveSubMenuPlacement(new SubMenuOption { SubMenu = collapsedFirst }));
+#pragma warning restore BL0005
         }
 
         [Fact]

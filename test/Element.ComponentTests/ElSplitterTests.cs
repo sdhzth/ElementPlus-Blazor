@@ -279,7 +279,7 @@ namespace ElementPlus.ComponentTests
                 builder.CloseComponent();
             }));
             var bars = cut.FindAll(".el-splitter__bar");
-            Assert.Equal(1, bars.Count);
+            Assert.Single(bars);
             Assert.Contains("el-splitter__bar-dragger", bars[0].InnerHtml);
         }
 

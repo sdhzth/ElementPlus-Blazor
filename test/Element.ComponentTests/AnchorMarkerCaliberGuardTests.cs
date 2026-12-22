@@ -354,7 +354,7 @@ namespace ElementPlus.ComponentTests
             Assert.Contains("el-anchor", ParentClass(marker));
             // 不能落在 .el-anchor__list 里（:scope > 取不到；注意 el-anchor__list 本身含 "el-anchor" 子串，弱断言会漏）
             Assert.DoesNotContain("el-anchor__list", ParentClass(marker));
-            Assert.Equal(1, cut.FindAll(".el-anchor__marker").Count);
+            Assert.Single(cut.FindAll(".el-anchor__marker"));
         }
 
         [Fact]
@@ -372,7 +372,7 @@ namespace ElementPlus.ComponentTests
             var cursor = cut.Find(".el-anchor__cursor");
             Assert.Contains("el-anchor", ParentClass(cursor));
             // cursor 插槽替换默认 marker：两者不能同时存在，否则 JS 的 || 取到的是错的那个
-            Assert.Equal(0, cut.FindAll(".el-anchor__marker").Count);
+            Assert.Empty(cut.FindAll(".el-anchor__marker"));
         }
 
         [Fact]

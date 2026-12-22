@@ -318,7 +318,7 @@ namespace ElementPlus.ComponentTests
 
             PressEnter(cut);
 
-            Assert.Empty(JSInterop.Invocations.Where(x => x.Identifier == "elementTableEnterNextEditor"));
+            Assert.DoesNotContain(JSInterop.Invocations, x => x.Identifier == "elementTableEnterNextEditor");
         }
 
         /// <summary>
@@ -331,7 +331,7 @@ namespace ElementPlus.ComponentTests
 
             PressEnter(cut);
 
-            Assert.Empty(JSInterop.Invocations.Where(x => x.Identifier == "elementTableEnterNextEditor"));
+            Assert.DoesNotContain(JSInterop.Invocations, x => x.Identifier == "elementTableEnterNextEditor");
         }
 
         /// <summary>
@@ -345,7 +345,7 @@ namespace ElementPlus.ComponentTests
 
             PressEnter(cut);
 
-            Assert.Empty(JSInterop.Invocations.Where(x => x.Identifier == "elementTableEnterNextEditor"));
+            Assert.DoesNotContain(JSInterop.Invocations, x => x.Identifier == "elementTableEnterNextEditor");
             Assert.Equal(1, cut.Instance.ActiveEditingCellIndex);
         }
 

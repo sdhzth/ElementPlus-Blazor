@@ -271,7 +271,7 @@ namespace ElementPlus.ComponentTests
             // 第一行：选择列 + 名称（都是 rowspan=2 的顶层列）+ 一个分组父标题 = 3 格
             Assert.Equal(3, first.Count);
             Assert.Equal("2", first[0].GetAttribute("rowspan"));
-            Assert.Equal(1, first[0].QuerySelectorAll(".el-checkbox").Count);
+            Assert.Single(first[0].QuerySelectorAll(".el-checkbox"));
             Assert.Equal("2", first[1].GetAttribute("rowspan"));
             // 第二行只有分组的孩子 2 格；选择列不能在这里重复出现，否则整行会多出一格把子列挤偏。
             var second = HeaderCells(rows[1]);

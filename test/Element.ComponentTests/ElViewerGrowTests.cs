@@ -2307,7 +2307,7 @@ namespace ElementPlus.ComponentTests
             // 前提：错误分支确实不画挂载点（这条不成立，下面的判据就是空转）
             Assert.DoesNotContain("el-viewer-grow__ofd", cut.Markup);
 
-            cut.InvokeAsync(() => cut.Instance.ToggleMaximizeAsync());
+            await cut.InvokeAsync(() => cut.Instance.ToggleMaximizeAsync());
 
             cut.WaitForAssertion(
                 () => Assert.Equal(2, hostPresentAtMount.Count),
@@ -2737,7 +2737,8 @@ namespace ElementPlus.ComponentTests
             cut.InvokeAsync(() => cut.Instance.LoadUrlAsync("https://example.com/b.pdf"));
 
             Assert.DoesNotContain("ofd.umd", cut.Markup, StringComparison.OrdinalIgnoreCase);
-            Assert.Empty(JSInterop.Invocations.Where(i => i.Identifier.StartsWith("elementOfdViewer", StringComparison.Ordinal)));
+            Assert.DoesNotContain(JSInterop.Invocations,
+                i => i.Identifier.StartsWith("elementOfdViewer", StringComparison.Ordinal));
         }
 
         #endregion

@@ -253,21 +253,27 @@ namespace ElementPlus
                 }
             }
 
+            // 手写渲染树：帧序列必须「按槽位固定」，不能用 seq++ 连续分配。
+            // 历史缺陷：Name / Attributes 是条件帧，位于 onsubmit / 元素引用捕获之前；
+            // Name 从空变非空时后续帧整体平移，末帧 AddElementReferenceCapture 与旧树同序列的
+            // 异类型帧相撞 → Blazor diff 抛 NotImplementedException: Unexpected frame type
+            // during RemoveOldFrame: ElementReferenceCapture（整页渲染失败）。
+            // 每个槽位固定编号，可选帧跳过时不占用后续编号。7/8/9 由下方
+            // CreateCascadingValue_0 占用，故元素引用捕获放在 10。
             builder.OpenElement(0, "form");
-            var seq = 1;
             if (Attributes != null)
             {
-                builder.AddMultipleAttributes(seq++, Attributes);
+                builder.AddMultipleAttributes(1, Attributes);
             }
-            builder.AddAttribute(seq++, "class", string.Join(" ", clsList));
-            builder.AddAttribute(seq++, "style", Style);
+            builder.AddAttribute(2, "class", string.Join(" ", clsList));
+            builder.AddAttribute(3, "style", Style);
             if (!string.IsNullOrWhiteSpace(Name))
             {
-                builder.AddAttribute(seq++, "name", Name);
+                builder.AddAttribute(4, "name", Name);
             }
-            builder.AddAttribute(seq++, "onsubmit", EventCallback.Factory.Create(this, OnSubmitAsync));
-            builder.AddEventPreventDefaultAttribute(seq++, "onsubmit", true);
-            builder.AddElementReferenceCapture(seq++, value => Container = value);
+            builder.AddAttribute(5, "onsubmit", EventCallback.Factory.Create(this, OnSubmitAsync));
+            builder.AddEventPreventDefaultAttribute(6, "onsubmit", true);
+            builder.AddElementReferenceCapture(10, value => Container = value);
             TypeInference.CreateCascadingValue_0(builder, 7, 8, this, 9, (__builder2) =>
              {
                  if (EntityType != null)

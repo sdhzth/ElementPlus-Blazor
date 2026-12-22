@@ -2858,11 +2858,11 @@ namespace ElementPlus.ComponentTests
         }
 
         [Fact]
-        public void Api_ReloadAsync_KeepsResultStable()
+        public async Task Api_ReloadAsync_KeepsResultStable()
         {
             var cut = BasicGrid();
 
-            cut.InvokeAsync(() => cut.Instance.ReloadAsync()).GetAwaiter().GetResult();
+            await cut.InvokeAsync(() => cut.Instance.ReloadAsync());
 
             Assert.Equal(3, cut.Instance.TotalRows);
         }

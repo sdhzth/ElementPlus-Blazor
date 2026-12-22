@@ -121,7 +121,10 @@ namespace ElementPlus.ComponentTests
         {
             var host = RenderHost();
             var options = new ElDialogGrowOptions { Title = "会被覆盖", Width = "50%" };
+            // 故意不 await：OpenAsync 会一直挂到对话框被关闭，测试此处只要它同步展开的渲染结果。
+#pragma warning disable CS4014
             Service.OpenAsync<string>("初始", dlg => b => b.AddContent(0, "x"), options);
+#pragma warning restore CS4014
 
             // OpenAsync 的 title 参数优先于 options.Title（按设计）。
             Assert.Equal("初始", host.Find(".el-dialog__title").TextContent);
@@ -140,8 +143,11 @@ namespace ElementPlus.ComponentTests
         public async Task CanClose_False_BlocksUserClose_ButServiceCloseWorks()
         {
             var host = RenderHost();
+            // 同上：故意 fire-and-forget，只验证 CanClose 拦截效果。
+#pragma warning disable CS4014
             Service.OpenAsync<string>("关不掉", dlg => b => b.AddContent(0, "x"),
                 new ElDialogGrowOptions { CanClose = () => Task.FromResult(false) });
+#pragma warning restore CS4014
 
             var dialog = host.FindComponent<ElDialogGrow>();
             await host.InvokeAsync(() => dialog.Instance.CloseAsync("用户关闭"));

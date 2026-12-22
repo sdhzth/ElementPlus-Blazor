@@ -57,7 +57,7 @@ namespace ElementPlus.ComponentTests
             // 正向对照：组件确实渲染出来了（不是被静默跳过）
             Assert.NotNull(cut.Find(".el-upload"));
 
-            cut.InvokeAsync(() => cut.Instance.PasteUploadFiles(new[]
+            await cut.InvokeAsync(() => cut.Instance.PasteUploadFiles(new[]
             {
                 new[] { "avatar.png", "1024", "64", "64", "/avatar.png" }
             }));

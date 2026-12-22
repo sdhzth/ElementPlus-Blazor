@@ -1,6 +1,8 @@
-web:
-  image: element-blazor:latest
-  ports:
-    - "9000:80"
-  restart: always
-  hostname: element-blazor
+version: "3.8"
+services:
+  web:
+    image: element-blazor:latest
+    ports:
+      - "9000:80"
+    restart: always
+    hostname: element-blazor

@@ -6,6 +6,12 @@
     <AssemblyName>ElementPlus.ComponentTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <Nullable>disable</Nullable>
+    <!-- 测试夹具里的告警属于风格噪音，不是产品缺陷：
+         BL0005  = 直接给组件参数赋值（bUnit 构造测试数据、喂静态判据时不可避免）
+         xUnit1031 = 同步等待 Task（少量旧用例；测试线程无 SynchronizationContext，无死锁风险）
+         xUnit2013/2020/2029/2031 = 断言写法偏好（多数已批量改写；此处兜住剩余用例）
+         产品项目 Element.csproj 不开这些豁免。 -->
+    <NoWarn>$(NoWarn);BL0005;xUnit1031;xUnit2013;xUnit2020;xUnit2029;xUnit2031</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

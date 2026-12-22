@@ -1,0 +1,8 @@
+# 默认：由 Git 按内容判断文本文件并做换行归一化（core.autocrlf 生效）
+* text=auto
+
+# 第三方 vendored 产物必须与上游逐字节一致，禁止任何换行转换。
+# VendoredLibraryGuardTests.VendoredBytesStayExactOnCheckout 判据④ 依赖这些规则：
+# 全新克隆里被转换过的 hls.js / ofd.js 会让判据②的字节数与 MD5 假红。
+demo/Element.Blazor.Demo/wwwroot/js/vendor/** -text
+src/Components/wwwroot/js/ofd/** -text

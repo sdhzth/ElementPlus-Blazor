@@ -197,7 +197,7 @@ namespace ElementPlus.ComponentTests
 
             var band = panel.Find(".el-time-panel__content");
             Assert.Contains("has-seconds", band.ClassList);
-            Assert.Equal(1, panel.FindAll(".el-time-panel__content").Count);
+            Assert.Single(panel.FindAll(".el-time-panel__content"));
             Assert.Empty(panel.FindAll(".el-time-range-picker__cell"));
             Assert.Equal(3, panel.FindAll(".el-time-spinner__wrapper").Count);
         }

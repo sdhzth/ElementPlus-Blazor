@@ -75,7 +75,7 @@ namespace ElementPlus.ComponentTests
             b.CloseComponent();
         });
 
-        private IRenderedComponent<ElTable> RenderTree(List<Org> data)
+        private new IRenderedComponent<ElTable> RenderTree(List<Org> data)
         {
             return Render<ElTable>(p => p
                 .Add(x => x.DataSource, data)

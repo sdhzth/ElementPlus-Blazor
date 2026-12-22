@@ -260,7 +260,7 @@ namespace ElementPlus
                     }
                     else
                     {
-                        Value = Convert.ToDouble(FormItem.OriginValue, CultureInfo.CurrentCulture);
+                        Value = Convert.ToDouble(FormItem.OriginValue, CultureInfo.InvariantCulture);
                     }
                 }
                 SetFieldValue(Value, false);
@@ -292,7 +292,7 @@ namespace ElementPlus
                 return;
             }
 
-            Value = value == null ? Min : Convert.ToDouble(value, CultureInfo.CurrentCulture);
+            Value = value == null ? Min : Convert.ToDouble(value, CultureInfo.InvariantCulture);
             if (ValueChanged.HasDelegate)
             {
                 _ = ValueChanged.InvokeAsync(Value);
@@ -883,7 +883,7 @@ namespace ElementPlus
             if (value is System.Collections.IEnumerable enumerable && value is not string)
             {
                 return enumerable.Cast<object>()
-                    .Select(x => Convert.ToDouble(x, CultureInfo.CurrentCulture))
+                    .Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))
                     .Select(Normalize)
                     .OrderBy(x => x)
                     .Take(2)

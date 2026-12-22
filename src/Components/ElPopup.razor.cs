@@ -254,8 +254,8 @@ namespace ElementPlus
                 option.IsNew = true;
                 option.Instance = this;
                 option.RequestRender = () => InvokeAsync(StateHasChanged);
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 SelectDropDownOptions.Add(option);
                 InvokeAsync(() =>
                 {
@@ -280,8 +280,8 @@ namespace ElementPlus
                 var option = e.NewItems.OfType<PopupLayerOption>().FirstOrDefault();
                 option.IsNew = true;
                 option.Instance = this;
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 PopupOptions.Add(option);
                 InvokeAsync(() =>
                 {
@@ -307,8 +307,8 @@ namespace ElementPlus
                 option.IsNew = true;
                 option.Instance = this;
                 option.RequestRender = () => InvokeAsync(StateHasChanged);
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 DropDownMenuOptions.Add(option);
                 InvokeAsync(() =>
                 {
@@ -333,8 +333,8 @@ namespace ElementPlus
                 var option = e.NewItems.OfType<SubMenuOption>().FirstOrDefault();
                 option.IsNew = true;
                 option.Instance = this;
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 option.Close = CloseSubMenuAsync;
                 SubMenuOptions.Add(option);
                 InvokeAsync(StateHasChanged);
@@ -358,8 +358,8 @@ namespace ElementPlus
                 option.IsNew = true;
                 option.Instance = this;
                 option.RequestRender = () => InvokeAsync(StateHasChanged);
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 SelectDropDownOptions.Add(option);
                 InvokeAsync(() =>
                 {
@@ -384,8 +384,8 @@ namespace ElementPlus
                 var option = e.NewItems.OfType<DateTimePickerOption>().FirstOrDefault();
                 option.IsNew = true;
                 option.Instance = this;
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 DateTimePickerOptions.Add(option);
                 InvokeAsync(() =>
                 {
@@ -410,8 +410,8 @@ namespace ElementPlus
                 var option = e.NewItems.OfType<DialogOption>().FirstOrDefault();
                 option.IsNew = true;
                 option.Instance = this;
-                option.ShadowZIndex = ZIndex++;
-                option.ZIndex = option.CustomZIndex ?? ZIndex++;
+                option.ShadowZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
+                option.ZIndex = option.CustomZIndex ?? Interlocked.Add(ref ZIndex, 1) - 1;
                 DialogOptions.Add(option);
                 StateHasChanged();
             }
@@ -459,7 +459,7 @@ namespace ElementPlus
             {
                 var loadingOption = e.NewItems.OfType<LoadingOption>().FirstOrDefault();
                 loadingOption.IsNew = true;
-                loadingOption.ZIndex = ZIndex++;
+                loadingOption.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 LoadingOptions.Add(loadingOption);
                 InvokeAsync(() =>
                 {
@@ -497,7 +497,7 @@ namespace ElementPlus
             {
                 var message = e.NewItems.OfType<MessageInfo>().FirstOrDefault();
                 message.IsNew = true;
-                message.ZIndex = ZIndex++;
+                message.ZIndex = Interlocked.Add(ref ZIndex, 1) - 1;
                 lock (Messages)
                 {
                     // 位置按在队列中的序号计算，而不是「堆在最后一条下面」——
@@ -579,7 +579,7 @@ namespace ElementPlus
                 {
                     notification.IsNew = true;
                     // EP：zIndex 默认 0 = 由宿主自动分配；显式给了就用给的值
-                    notification.ResolvedZIndex = notification.ZIndex > 0 ? notification.ZIndex : ZIndex++;
+                    notification.ResolvedZIndex = notification.ZIndex > 0 ? notification.ZIndex : Interlocked.Add(ref ZIndex, 1) - 1;
                     PositionNotification(notification);
                     Notifications.Add(notification);
                     if (notification.Duration > 0)

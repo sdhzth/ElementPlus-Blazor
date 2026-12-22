@@ -307,7 +307,7 @@ namespace ElementPlus.ComponentTests
                 await Task.Delay(25);
             }
 
-            Assert.True(false, "等待超时（" + TestWait.Timeout.TotalSeconds + "s）：" + because);
+            Assert.Fail("等待超时（" + TestWait.Timeout.TotalSeconds + "s）：" + because);
         }
 
         private static Task DrainAsync(IRenderedComponent<ElPopup> popup) => popup.InvokeAsync(() => { });

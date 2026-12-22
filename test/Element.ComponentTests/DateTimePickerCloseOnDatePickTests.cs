@@ -194,7 +194,7 @@ namespace ElementPlus.ComponentTests
 
             Assert.Equal(new DateTime(2026, 5, 15, 8, 0, 0), value);
             Assert.False(IsPanelOpen);
-            Assert.Equal(1, changes.Count);
+            Assert.Single(changes);
         }
 
         [Fact]

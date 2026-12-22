@@ -17,9 +17,6 @@ namespace ElementPlus
         private bool _disposed;
         private int activeIndex;
 
-        /// <summary>词条变化的重渲染订阅句柄（Dispose 里退订，漏掉就是切一次语言泄漏一批组件）。</summary>
-        private IDisposable langSubscription;
-
         // 预览（内置 lightbox）相关
         private ElementReference rootRef;
         private DotNetObjectReference<ElCarousel> dotNetRef;
@@ -255,8 +252,8 @@ namespace ElementPlus
             activeIndex = Math.Max(0, InitialIndex);
             EnsureTimer();
 
-            // 箭头按钮的 aria-label 取的是应用级词条：Blazor 会跳过参数没变的子组件，所以必须自己订阅
-            langSubscription = this.Lang.SubscribeLocaleChanged(() => InvokeAsync(StateHasChanged));
+            // 词条订阅由基类 ElementComponentBase.OnInitialized 统一处理（箭头 aria-label 也在其中）。
+            // 这里曾额外订阅一次，导致每次切语言白白多渲染一轮。
         }
 
         /// <summary>动态模糊：切换动画开始时给容器加 filter（仅 <see cref="MotionBlur"/> 时生效）。</summary>
@@ -430,10 +427,10 @@ namespace ElementPlus
             }
         }
 
-        private async void OnTimerElapsed(object sender, ElapsedEventArgs e)
-        {
-            await InvokeAsync(async () => await ShowNextAsync());
-        }
+        // Elapsed 来自线程池，签名必须保持 void；异步逻辑交给 InvokeAsync 切回渲染同步上下文。
+        // 不能用 async void：回调异常会直接冲到进程，Blazor Server 下会终止整个 circuit。
+        private void OnTimerElapsed(object sender, ElapsedEventArgs e)
+            => _ = InvokeAsync(async () => await ShowNextAsync());
 
         private void NormalizeActiveIndex()
         {
@@ -729,8 +726,6 @@ namespace ElementPlus
         public override void Dispose()
         {
             _disposed = true;
-            langSubscription?.Dispose();
-            langSubscription = null;
 
             if (timer != null)
             {

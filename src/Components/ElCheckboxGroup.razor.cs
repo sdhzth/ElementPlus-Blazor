@@ -114,7 +114,10 @@ namespace ElementPlus
             SetFieldValue(SelectedItems.ToList(), false);
         }
 
-        private async void SelectedItems_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        private void SelectedItems_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+            => _ = OnSelectedItemsChangedAsync();
+
+        private async Task OnSelectedItemsChangedAsync()
         {
             SetFieldValue(SelectedItems.ToList(), true);
             var values = SelectedItems.ToList();

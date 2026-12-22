@@ -238,7 +238,7 @@ namespace ElementPlus.ComponentTests
             var fragment = RenderTreeDropdown(GetDropdown());
 
             Assert.Equal(5, fragment.FindAll(".el-checkbox").Count);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-checked").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-checked"));
 
             fragment.FindAll("input.el-checkbox__original")[1].Change(true);
 
@@ -325,8 +325,8 @@ namespace ElementPlus.ComponentTests
             fragment.FindAll("input.el-checkbox__original")[0].Change(true);
 
             Assert.Null(value);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-checked").Count);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-indeterminate").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-checked"));
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-indeterminate"));
             Assert.Equal(string.Empty, cut.Find("input").GetAttribute("value"));
         }
 
@@ -350,7 +350,7 @@ namespace ElementPlus.ComponentTests
             var boxes = fragment.FindAll(".el-checkbox");
             Assert.Contains("is-checked", boxes[3].ClassList);
             Assert.DoesNotContain("is-indeterminate", boxes[3].ClassList);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-indeterminate").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-indeterminate"));
             Assert.Equal("一级节点 B > 二级节点 B-1", cut.Find("input").GetAttribute("value"));
         }
 
@@ -372,7 +372,7 @@ namespace ElementPlus.ComponentTests
             fragment.FindAll(".el-tree-node__content")[0].Click();
 
             Assert.Null(value);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-checked").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-checked"));
             Assert.Equal(string.Empty, cut.Find("input").GetAttribute("value"));
             // ExpandOnClickNode 默认值对齐 EP（true）：点父节点文字应把它的子树收起。
             Assert.Equal(3, fragment.FindAll(".el-tree-node").Count);
@@ -403,7 +403,7 @@ namespace ElementPlus.ComponentTests
             Assert.Equal("一级节点 A", cut.Find("input").GetAttribute("value"));
             var boxes = fragment.FindAll(".el-checkbox");
             Assert.Contains("is-checked", boxes[0].ClassList);
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-indeterminate").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-indeterminate"));
             Assert.Equal(5, fragment.FindAll(".el-tree-node").Count);
         }
 
@@ -427,7 +427,7 @@ namespace ElementPlus.ComponentTests
 
             fragment.FindAll("input.el-checkbox__original")[2].Change(true);
 
-            Assert.Equal(0, fragment.FindAll(".el-checkbox.is-checked").Count);
+            Assert.Empty(fragment.FindAll(".el-checkbox.is-checked"));
             Assert.Equal(string.Empty, cut.Find("input").GetAttribute("value"));
         }
 

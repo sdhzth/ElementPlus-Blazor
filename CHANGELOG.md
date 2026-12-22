@@ -8,6 +8,28 @@ This project follows Semantic Versioning and uses a Keep a Changelog style struc
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
 
+## [Unreleased]
+
+### Fixed
+- **ElForm 动态 `Name` 导致整页渲染崩溃**：手写渲染树用 `seq++` 连续分配，`Name` 条件帧位于 onsubmit / 事件 / 元素引用捕获之前；Name 由空变非空时后续帧序列号整体平移，末帧 `AddElementReferenceCapture` 与旧树同序列的异类型帧相撞 → `NotImplementedException: Unexpected frame type during RemoveOldFrame: ElementReferenceCapture`。顶层帧改为固定槽位（可选帧跳过不占号），新增 `ElFormRenderTreeDiffTests` 护栏（先复现红、修后绿）。
+- **ElPopup 17 处 z-index 裸自增**：下拉 / 弹层 / 消息 / 通知 / Loading 等仍用 `ZIndex++`，与同文件已用 Interlocked 的 `AllocateOverlayZIndex()` 共用计数器；Blazor Server 并发下可能分配到重复 z-index 导致浮层互相遮挡。全部改为 `Interlocked.Add(ref ZIndex, 1) - 1`。
+- **`ElTransition` CSS 数字解析受区域设置影响**：小数逗号区域会解析 / 生成 `12,5px` 这类无效 CSS；改用 `InvariantCulture`。
+- 仓库工程完整性：恢复 `.gitattributes`（vendored 文件 `-text`）；清理 `ElementPlus-Blazor.slnx` 中 8 个不存在的引用；`.gitignore` 豁免 `demo/tools/probes/**` 避免探针脚本继续丢失；从 git 历史恢复 demo 的 4 张 SVG 插图（此前被误删但仍被 3 个演示页引用，控制台 404）。
+- **5 处 `async void` 改为可观察的 Task 路径**：`ElCarousel` / `ElCountdown` 的 Timer Elapsed、`ElRate` 的 hover、`ElCheckboxGroup<>` 的集合变更。原写法一旦回调抛异常会直接冲到 SynchronizationContext，Blazor Server 下终止整个 circuit。现事件处理器保留同步签名并用 `_ = XxxAsync()` 包装（或 Razor 直接绑定 Task 返回方法），异步逻辑返回可观察 Task；新增 `AsyncVoidGuardTests` 反射守卫禁止回归。
+- **ElCarousel 重复订阅语言变更**：派生类在基类 `ElementComponentBase` 的 `Lang.SubscribeLocaleChanged` 之外又订阅了一次同样的重渲染，每次切语言白白多渲染一轮；已删除冗余字段/订阅/退订。新增 `ElCarouselLangSubscriptionTests` 验证切语言后箭头 aria-label 仍随词条更新。
+- **`ElRate` / `ElSlider` 表单字符串值受区域设置影响**：用 `CultureInfo.CurrentCulture` 解析时，de-DE 下 `"1.5"` 会静默变成 `15`，fr-FR/ru-RU 下直接抛 `FormatException`；前端 Element Plus 用 `Number()` 只认点号，已统一改为 `InvariantCulture`（与库内 `ElChartGrow` / `ElPivot*` 口径一致）。新增 `CultureInvariantNumericParsingTests` 覆盖 3 种区域（先复现红、修后绿）。
+- **Dockerfile 指向不存在的示例项目**：原文件三处引用 `template/Samples/Renders/ServerRender/Element.ServerRender.csproj`（单数 `template` + 仓库里根本没有这个示例，只有 2020 年的 VS 模板 zip），`docker build` 第一步 restore 必失败；ENTRYPOINT 里的 `Element.ServerRender.dll` 同样不存在。改为构建仓库里实际存在的 `demo/Element.Blazor.Demo`，publish 的 `wwwroot` 用 nginx 托管。同步把 `docker-compose.yml` 从旧版 v1 格式补成 `version: "3.8"` + `services:`。新增 `DeploymentConfigGuardTests` 校验 Dockerfile 里所有 csproj 路径真实存在、compose 声明版本（先复现 2/2 红、修后绿）。
+- **`ElementHelper` / `ElementJS` 的 `ChildMoveToBodyAsync` 调用不存在的 JS 函数**：两处调 `childMoveToBody`，而 `dom.js` 里早改名为 `elementTeleportToBody`（`ElImage` 用的新名字），bUnit 的 mock JSRuntime 永远发现不了，真实浏览器跑到该路径直接抛 `JSException: Could not find 'childMoveToBody'`。已改为正确名字，公开 API 与语义不变。新增 `JsInteropNameGuardTests` 全量比对 C# 侧 JS 调用名与库 JS 定义（浏览器内置与 ES `import` 白名单），杜绝此类名字漂移回归。
+- 静态资源可达性审计（本轮未发现新问题）：真实 dev server 逐项探测库 CSS / 字体 / JS / 语言 JSON 与 X / Markdown 的 JS 共 14 个 `_content/...` URL，全部 HTTP 200；JS 调用签名核对（`getClientWidth` 无参走 body 兜底、`uploadFile` 的 options 可选）均符合实现。新增 `StaticAssetReferenceGuardTests` 固化「C# 写死的 `_content/...` 路径必须在库 wwwroot 有对应文件」的判据。
+- NuGet 生产包内容审计（本轮未发现新问题）：Release nupkg 内 8 个静态资源（CSS / 字体 / 3 个 JS / 2 个语言 JSON）+ LICENSE / LOGO / README / lib 程序集 + nuspec 依赖齐全，`build/Element-Plus.props` 正确导入静态资源清单。已用今天全部修复重打 Release 包（0 warning / 0 error），并验证包内 DLL 只含新名 `elementTeleportToBody`、不再含 `childMoveToBody`。新增 `NuGetPackageContentGuardTests`（Release 包存在时校验全部资产与元数据，全新克隆未构建则跳过）。
+- 模板包文档版本漂移：`ElementPlus.Admin.Template.csproj` 注释里的 build/install 文件名与 Description 里的依赖版本残留 `0.12.9`，实际 `<Version>0.12.19</Version>`；已同步为 0.12.19。`dotnet pack -c Release` 实测产出 `Element-Plus.Admin.Template.0.12.19.nupkg`，与注释一致。
+
+### Changed
+- 探针守卫（`ProbeHygieneGuardTests`）的样本数量门槛改为「资产齐全时生效」：完整探针集历史上被 `.gitignore` 排除、从未入库，干净检出只有个位数文件；硬断言会让任何全新克隆永久红。资产齐全的工作副本中判据完全不变，现存探针的 H1/H2/H3 卫生检查照常执行。
+- 清理测试项目全部编译告警（BL0005 / xUnit1031 / xUnit2013 / xUnit2020 / xUnit2029，共 30+ 处断言写法），全量 2901/2901 且 0 warning。
+- 历史文档 `docs/p1-token-demo.md` 标注过时（所指 demo 页面 / 路由 / 数据文件均已不存在），并指向现存的 ConfigProvider / I18n / Light 演示页。
+- demo `FeedbackDemo` 补 `ElSkeletonItem`（Text / Circle / Image / Button 四种变体）直接用法；此前只有 `ElSkeleton` 内部子元素形式被覆盖。
+
 ## [0.12.19] - 2026-12-18
 
 ### Fixed

@@ -171,14 +171,14 @@ namespace ElementPlus
             await CommitValueAsync(next <= 0 ? null : next);
         }
 
-                private async void HoverRate(int index, MouseEventArgs e)
+        private async Task HoverRateAsync(int index, MouseEventArgs e)
         {
             var half = AllowHalf && e.OffsetX < 12; // 半个星大约 12px
             hoverValue = half ? index - 0.5 : index;
             if (OnHoverChange.HasDelegate) await OnHoverChange.InvokeAsync(hoverValue);
         }
 
-        private async void ClearHover()
+        private async Task ClearHoverAsync()
         {
             hoverValue = null;
             if (OnHoverChange.HasDelegate) await OnHoverChange.InvokeAsync(null);
@@ -322,7 +322,9 @@ namespace ElementPlus
             {
                 return null;
             }
-            return Convert.ToDouble(value, CultureInfo.CurrentCulture);
+            // 前端 Element Plus 用 Number() 解析，只认点号；不能用 CurrentCulture，
+            // 否则 de-DE/fr-FR 下字符串表单值 "1.5" 会变 15 或直接抛 FormatException。
+            return Convert.ToDouble(value, CultureInfo.InvariantCulture);
         }
     }
 

@@ -16,3 +16,9 @@ Thumbs.db
 # AI/dev debug scripts
 *.cjs
 *.py
+
+# 演示站探针脚本是回归资产，必须入库（ProbeHygieneGuardTests 依赖它们）。
+# 注意：上面的 *.cjs / *.py 是全局忽略，这里按目录豁免；仅豁免探针目录，
+# 其余临时调试脚本仍然忽略。
+!demo/tools/probes/
+!demo/tools/probes/**

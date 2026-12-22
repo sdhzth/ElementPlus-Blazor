@@ -106,7 +106,8 @@ namespace ElementPlus
 
         public async Task ChildMoveToBodyAsync()
         {
-            await jSRuntime.InvokeAsync<object>("childMoveToBody", elementReference);
+            // 与 ElementHelper.ChildMoveToBodyAsync 同源：JS 侧叫 elementTeleportToBody。
+            await jSRuntime.InvokeAsync<object>("elementTeleportToBody", elementReference);
         }
 
         public async Task<ElementReference> GetChildAsync(int index)

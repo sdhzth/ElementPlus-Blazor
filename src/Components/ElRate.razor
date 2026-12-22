@@ -18,8 +18,8 @@
         var iconTemplate = ResolvedIconTemplate;
         <span class="el-rate__item"
               @onclick="e => SelectRateAsync(index)"
-              @onmousemove="e => HoverRate(index, e)"
-              @onmouseleave="ClearHover">
+              @onmousemove="e => HoverRateAsync(index, e)"
+              @onmouseleave="_ => ClearHoverAsync()">
             @if (iconTemplate != null)
             {
                 @iconTemplate(context)

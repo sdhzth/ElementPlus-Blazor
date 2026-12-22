@@ -105,7 +105,9 @@ namespace ElementPlus
 
         public async Task ChildMoveToBodyAsync()
         {
-            await jSRuntime.InvokeAsync<object>("childMoveToBody", elementReference);
+            // JS 侧函数早已改名为 elementTeleportToBody（见 dom.js 与 ElImage 的调用）；
+            // 旧名 childMoveToBody 从未定义，浏览器会抛 JSException。
+            await jSRuntime.InvokeAsync<object>("elementTeleportToBody", elementReference);
         }
 
         public async Task<ElementReference> GetChildAsync(int index)

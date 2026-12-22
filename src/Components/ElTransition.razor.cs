@@ -128,15 +128,17 @@ namespace ElementPlus
                 var finalStyle = styleItem;
                 if (increment && styleItem.EndsWith("px", StringComparison.CurrentCultureIgnoreCase))
                 {
-                    var incrementValue = Convert.ToDouble(Regex.Match(styleItem, @"\d+\.*").Value);
+                    // CSS 数字恒用点号小数点：必须用 InvariantCulture，
+                    // 否则在小数逗号区域（如 de-DE）会解析/生成 "12,5px" 这种无效 CSS。
+                    var incrementValue = Convert.ToDouble(Regex.Match(styleItem, @"\d+\.*").Value, System.Globalization.CultureInfo.InvariantCulture);
                     var oldStyle = styleBuilder.FirstOrDefault(x => x.StartsWith($"{styleName}:"));
                     if (oldStyle == null)
                     {
                         styleBuilder.Remove(styleName).Add(finalStyle);
                         continue;
                     }
-                    var oldValue = Convert.ToDouble(Regex.Match(oldStyle, @"\d+\.*").Value);
-                    finalStyle = $"{styleName}:{(oldValue + incrementValue).ToString()}px";
+                    var oldValue = Convert.ToDouble(Regex.Match(oldStyle, @"\d+\.*").Value, System.Globalization.CultureInfo.InvariantCulture);
+                    finalStyle = $"{styleName}:{(oldValue + incrementValue).ToString(System.Globalization.CultureInfo.InvariantCulture)}px";
                     styleBuilder.Remove(styleName).Add(finalStyle);
                     continue;
                 }

@@ -269,7 +269,7 @@ namespace ElementPlus.ComponentTests
             s2.HighField = "High";
             s2.LowField = "Low";
             cut2.Instance.Series.Add(s2);
-            Assert.Empty(cut2.Instance.ComputeLayout().Series.Single().Segments.Where(x => x.Kind == "close"));
+            Assert.DoesNotContain(cut2.Instance.ComputeLayout().Series.Single().Segments, x => x.Kind == "close");
         }
 
         [Fact]
