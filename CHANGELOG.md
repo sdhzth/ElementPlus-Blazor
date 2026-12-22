@@ -4,11 +4,11 @@ All notable changes to Element-Blazor are recorded here.
 
 This project follows Semantic Versioning and uses a Keep a Changelog style structure.
 
-> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17` / `0.12.18` / `0.12.19`；
+> **版本线说明**：nuget.org 已发布 `0.12.0` / `0.12.1` / `0.12.3` / `0.12.4` / `0.12.5` / `0.12.6` / `0.12.7` / `0.12.8` / `0.12.9` / `0.12.10` / `0.12.11` / `0.12.12` / `0.12.13` / `0.12.14` / `0.12.15` / `0.12.16` / `0.12.17` / `0.12.18` / `0.12.19` / `0.12.20`；
 > **`0.12.2` 只在本地源 `nuget/`，从未推送到 nuget.org**（registration 与 nupkg 均 404），
 > 升级请直接用 `0.12.3` 及以上。日期取 nuget.org 的 `published` 时间（UTC）。
 
-## [Unreleased]
+## [0.12.20] - 2026-12-22
 
 ### Fixed
 - **ElForm 动态 `Name` 导致整页渲染崩溃**：手写渲染树用 `seq++` 连续分配，`Name` 条件帧位于 onsubmit / 事件 / 元素引用捕获之前；Name 由空变非空时后续帧序列号整体平移，末帧 `AddElementReferenceCapture` 与旧树同序列的异类型帧相撞 → `NotImplementedException: Unexpected frame type during RemoveOldFrame: ElementReferenceCapture`。顶层帧改为固定槽位（可选帧跳过不占号），新增 `ElFormRenderTreeDiffTests` 护栏（先复现红、修后绿）。
@@ -22,7 +22,7 @@ This project follows Semantic Versioning and uses a Keep a Changelog style struc
 - **`ElementHelper` / `ElementJS` 的 `ChildMoveToBodyAsync` 调用不存在的 JS 函数**：两处调 `childMoveToBody`，而 `dom.js` 里早改名为 `elementTeleportToBody`（`ElImage` 用的新名字），bUnit 的 mock JSRuntime 永远发现不了，真实浏览器跑到该路径直接抛 `JSException: Could not find 'childMoveToBody'`。已改为正确名字，公开 API 与语义不变。新增 `JsInteropNameGuardTests` 全量比对 C# 侧 JS 调用名与库 JS 定义（浏览器内置与 ES `import` 白名单），杜绝此类名字漂移回归。
 - 静态资源可达性审计（本轮未发现新问题）：真实 dev server 逐项探测库 CSS / 字体 / JS / 语言 JSON 与 X / Markdown 的 JS 共 14 个 `_content/...` URL，全部 HTTP 200；JS 调用签名核对（`getClientWidth` 无参走 body 兜底、`uploadFile` 的 options 可选）均符合实现。新增 `StaticAssetReferenceGuardTests` 固化「C# 写死的 `_content/...` 路径必须在库 wwwroot 有对应文件」的判据。
 - NuGet 生产包内容审计（本轮未发现新问题）：Release nupkg 内 8 个静态资源（CSS / 字体 / 3 个 JS / 2 个语言 JSON）+ LICENSE / LOGO / README / lib 程序集 + nuspec 依赖齐全，`build/Element-Plus.props` 正确导入静态资源清单。已用今天全部修复重打 Release 包（0 warning / 0 error），并验证包内 DLL 只含新名 `elementTeleportToBody`、不再含 `childMoveToBody`。新增 `NuGetPackageContentGuardTests`（Release 包存在时校验全部资产与元数据，全新克隆未构建则跳过）。
-- 模板包文档版本漂移：`ElementPlus.Admin.Template.csproj` 注释里的 build/install 文件名与 Description 里的依赖版本残留 `0.12.9`，实际 `<Version>0.12.19</Version>`；已同步为 0.12.19。`dotnet pack -c Release` 实测产出 `Element-Plus.Admin.Template.0.12.19.nupkg`，与注释一致。
+- 模板包文档版本漂移：`ElementPlus.Admin.Template.csproj` 注释里的 build/install 文件名与 Description 里的依赖版本残留 `0.12.9`，实际 `<Version>0.12.19</Version>`；已同步为 0.12.19。`dotnet pack -c Release` 实测产出 `Element-Plus.Admin.Template.0.12.19.nupkg`，与注释一致。（0.12.20 发布时已整体升级。）
 
 ### Changed
 - 探针守卫（`ProbeHygieneGuardTests`）的样本数量门槛改为「资产齐全时生效」：完整探针集历史上被 `.gitignore` 排除、从未入库，干净检出只有个位数文件；硬断言会让任何全新克隆永久红。资产齐全的工作副本中判据完全不变，现存探针的 H1/H2/H3 卫生检查照常执行。
